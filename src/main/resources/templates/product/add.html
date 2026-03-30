@@ -1,46 +1,64 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      layout:decorate="~{_layout}">
-<head>
-    <meta charset="UTF-8">
-    <title>Add Product</title>
-</head>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Thêm sản phẩm')}"></head>
 <body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<div layout:fragment="content" class="container body-content">
-    <h2>Add Product</h2>
-
-    <form th:action="@{/products/save}" th:object="${product}" method="post" class="form">
-        
-        <div class="form-group">
-            <label for="name">Name:</label>
-            <input class="form-control" type="text" th:field="*{name}" id="name" placeholder="Product Name">
-        </div>
-
-        <div class="form-group">
-            <label for="image">Image URL:</label>
-            <input class="form-control" type="text" th:field="*{image}" id="image" placeholder="http://image...">
-        </div>
-
-        <div class="form-group">
-            <label for="price">Price:</label>
-            <input class="form-control" type="number" th:field="*{price}" id="price" placeholder="Price">
-        </div>
-
-        <div class="form-group">
-            <label for="category">Category:</label>
-            <select th:field="*{category}" class="form-control" id="category">
-                <option th:each="category : ${categories}"
-                        th:value="${category.id}"
-                        th:text="${category.name}">
-                </option>
-            </select>
-        </div>
-
-        <button type="submit" class="btn btn-success">Add Product</button>
-
-    </form>
+<div class="container py-4">
+    <div class="glass-card p-5 mx-auto" style="max-width: 650px;">
+        <h2 class="mb-4 text-center" style="font-weight: 700;">
+            <i class="bi bi-plus-circle me-2" style="color: var(--accent);"></i>Thêm sản phẩm mới
+        </h2>
+        <form th:action="@{/products/save}" th:object="${product}" method="post" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label for="name" class="form-label" style="color: var(--text-secondary); font-weight: 500;">Tên sản phẩm</label>
+                <input class="form-control form-control-custom" type="text" th:field="*{name}" id="name" placeholder="Nhập tên sản phẩm" required>
+            </div>
+            <div class="mb-3">
+                <label for="price" class="form-label" style="color: var(--text-secondary); font-weight: 500;">Giá (VNĐ)</label>
+                <input class="form-control form-control-custom" type="number" th:field="*{price}" id="price" placeholder="Nhập giá" required>
+            </div>
+            <div class="mb-3">
+                <label for="imageFile" class="form-label" style="color: var(--text-secondary); font-weight: 500;">
+                    <i class="bi bi-upload me-1"></i>Upload hình ảnh
+                </label>
+                <input class="form-control form-control-custom" type="file" name="imageFile" id="imageFile" accept="image/*"
+                       onchange="previewImage(this)">
+                <small style="color: var(--text-secondary);">Chọn file ảnh (JPG, PNG, GIF...) — tối đa 10MB</small>
+                <div id="imagePreview" class="mt-2" style="display:none;">
+                    <img id="previewImg" src="" alt="Preview" style="max-height: 200px; border-radius: 12px; border: 1px solid rgba(129, 140, 248, 0.2);">
+                </div>
+            </div>
+            <div class="mb-4">
+                <label for="category" class="form-label" style="color: var(--text-secondary); font-weight: 500;">Danh mục</label>
+                <select name="category" class="form-control form-control-custom" id="category" required>
+                    <option value="">-- Chọn danh mục --</option>
+                    <option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}"></option>
+                </select>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-success-custom flex-grow-1">
+                    <i class="bi bi-check-circle me-1"></i>Thêm sản phẩm
+                </button>
+                <a th:href="@{/products}" class="btn btn-secondary" style="border-radius: 10px;">
+                    <i class="bi bi-arrow-left me-1"></i>Quay lại
+                </a>
+            </div>
+        </form>
+    </div>
 </div>
 
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script>
+    function previewImage(input) {
+        var preview = document.getElementById('imagePreview');
+        var img = document.getElementById('previewImg');
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function(e) { img.src = e.target.result; preview.style.display = 'block'; };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
 </body>
 </html>

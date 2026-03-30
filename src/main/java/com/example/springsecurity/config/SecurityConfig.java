@@ -21,6 +21,8 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
+                // Static resources (uploads, css, js)
+                .requestMatchers("/uploads/**", "/css/**", "/js/**", "/images/**").permitAll()
                 // Chỉ ADMIN mới được thêm/sửa/xóa sản phẩm
                 .requestMatchers("/products/add", "/products/save",
                                  "/products/edit/**", "/products/update/**",
@@ -29,7 +31,7 @@ public class SecurityConfig {
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form
-                .defaultSuccessUrl("/home", true)
+                .defaultSuccessUrl("/", true)
             )
             .logout(logout -> logout
                 .logoutSuccessUrl("/login?logout")

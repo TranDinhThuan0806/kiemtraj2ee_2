@@ -1,45 +1,69 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      layout:decorate="~{_layout}">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sửa sản phẩm')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<div layout:fragment="content">
-
-<h2>Edit Product</h2>
-
-<form th:action="@{/products/save}" th:object="${product}" method="post">
-
-    <input type="hidden" th:field="*{id}">
-
-    <div class="mb-3">
-        <label>Name</label>
-        <input type="text" class="form-control" th:field="*{name}">
+<div class="container py-4">
+    <div class="glass-card p-5 mx-auto" style="max-width: 650px;">
+        <h2 class="mb-4 text-center" style="font-weight: 700;">
+            <i class="bi bi-pencil-square me-2" style="color: var(--accent);"></i>Sửa sản phẩm
+        </h2>
+        <form th:action="@{/products/update/{id}(id=${product.id})}" th:object="${product}" method="post" enctype="multipart/form-data">
+            <input type="hidden" th:field="*{id}">
+            <div class="mb-3">
+                <label for="name" class="form-label" style="color: var(--text-secondary); font-weight: 500;">Tên sản phẩm</label>
+                <input type="text" class="form-control form-control-custom" th:field="*{name}" id="name" required>
+            </div>
+            <div class="mb-3">
+                <label for="price" class="form-label" style="color: var(--text-secondary); font-weight: 500;">Giá (VNĐ)</label>
+                <input type="number" class="form-control form-control-custom" th:field="*{price}" id="price" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" style="color: var(--text-secondary); font-weight: 500;">Hình ảnh hiện tại</label>
+                <div th:if="${product.image != null && !product.image.isEmpty()}" class="mb-2">
+                    <img th:src="${product.image}" alt="Current Image"
+                         style="max-height: 150px; border-radius: 12px; border: 1px solid rgba(129, 140, 248, 0.2);"
+                         onerror="this.style.display='none'">
+                </div>
+                <input class="form-control form-control-custom" type="file" name="imageFile" accept="image/*"
+                       onchange="previewImage(this)">
+                <small style="color: var(--text-secondary);">Chọn file mới để thay đổi (để trống = giữ ảnh cũ)</small>
+                <div id="imagePreview" class="mt-2" style="display:none;">
+                    <img id="previewImg" src="" alt="Preview" style="max-height: 200px; border-radius: 12px; border: 1px solid rgba(129, 140, 248, 0.2);">
+                </div>
+            </div>
+            <input type="hidden" th:field="*{image}">
+            <div class="mb-4">
+                <label for="category" class="form-label" style="color: var(--text-secondary); font-weight: 500;">Danh mục</label>
+                <select name="category" class="form-control form-control-custom" id="category" required>
+                    <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
+                            th:selected="${product.category != null && product.category.id == c.id}"></option>
+                </select>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary-custom flex-grow-1">
+                    <i class="bi bi-check-circle me-1"></i>Cập nhật
+                </button>
+                <a th:href="@{/products}" class="btn btn-secondary" style="border-radius: 10px;">
+                    <i class="bi bi-arrow-left me-1"></i>Quay lại
+                </a>
+            </div>
+        </form>
     </div>
-
-    <div class="mb-3">
-        <label>Price</label>
-        <input type="number" class="form-control" th:field="*{price}">
-    </div>
-
-    <div class="mb-3">
-        <label>Image</label>
-        <input type="text" class="form-control" th:field="*{image}">
-    </div>
-
-    <div class="mb-3">
-        <label>Category</label>
-        <select class="form-control" th:field="*{category}">
-            <option th:each="c : ${categories}"
-                    th:value="${c.id}"
-                    th:text="${c.name}">
-            </option>
-        </select>
-    </div>
-
-    <button type="submit" class="btn btn-primary">Update</button>
-    <a th:href="@{/products}" class="btn btn-secondary">Back</a>
-
-</form>
-
 </div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script>
+    function previewImage(input) {
+        var preview = document.getElementById('imagePreview');
+        var img = document.getElementById('previewImg');
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function(e) { img.src = e.target.result; preview.style.display = 'block'; };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
+</body>
 </html>

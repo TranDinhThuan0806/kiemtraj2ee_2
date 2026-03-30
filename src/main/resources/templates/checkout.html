@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Thanh toán')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container py-4">
+    <h2 class="mb-4" style="font-weight: 700;">
+        <i class="bi bi-bag-check me-2" style="color: var(--accent);"></i>Thanh toán đơn hàng
+    </h2>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="glass-card p-4">
+                <h5 class="mb-3" style="font-weight: 600; color: var(--accent);">
+                    <i class="bi bi-receipt me-1"></i>Tóm tắt đơn hàng
+                </h5>
+                <table class="table table-custom mb-0">
+                    <thead>
+                    <tr><th>Sản phẩm</th><th style="width: 80px;">SL</th><th style="width: 130px;">Thành tiền</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item : ${cartItems}">
+                        <td>
+                            <span style="font-weight: 500;" th:text="${item.product.name}">Product</span><br>
+                            <small style="color: var(--text-secondary);">
+                                <span th:text="${#numbers.formatInteger(item.product.price, 1, 'POINT')}">0</span> đ/sp
+                            </small>
+                        </td>
+                        <td th:text="${item.quantity}">1</td>
+                        <td style="font-weight: 600; color: var(--warning);">
+                            <span th:text="${#numbers.formatInteger(item.subtotal, 1, 'POINT')}">0</span> đ
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="text-end mt-3 p-3" style="border-top: 1px solid rgba(129, 140, 248, 0.1);">
+                    <span style="font-size: 1rem; color: var(--text-secondary);">Tổng cộng: </span>
+                    <span style="font-size: 1.5rem; font-weight: 700; color: var(--success);">
+                        <span th:text="${#numbers.formatInteger(totalAmount, 1, 'POINT')}">0</span> đ
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="glass-card p-4">
+                <h5 class="mb-3" style="font-weight: 600; color: var(--accent);">
+                    <i class="bi bi-person-lines-fill me-1"></i>Thông tin giao hàng
+                </h5>
+                <form th:action="@{/checkout}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label" style="color: var(--text-secondary); font-weight: 500;">
+                            <i class="bi bi-person me-1"></i>Tài khoản
+                        </label>
+                        <input type="text" class="form-control form-control-custom" th:value="${username}" readonly style="opacity: 0.7;">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" style="color: var(--text-secondary); font-weight: 500;">
+                            <i class="bi bi-person-badge me-1"></i>Họ và tên
+                        </label>
+                        <input type="text" name="customerName" class="form-control form-control-custom" placeholder="Nhập họ và tên" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" style="color: var(--text-secondary); font-weight: 500;">
+                            <i class="bi bi-telephone me-1"></i>Số điện thoại
+                        </label>
+                        <input type="tel" name="customerPhone" class="form-control form-control-custom" placeholder="Nhập số điện thoại" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label" style="color: var(--text-secondary); font-weight: 500;">
+                            <i class="bi bi-geo-alt me-1"></i>Địa chỉ giao hàng
+                        </label>
+                        <textarea name="customerAddress" class="form-control form-control-custom" rows="3" placeholder="Nhập địa chỉ giao hàng" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary-custom w-100 btn-lg">
+                        <i class="bi bi-check-circle me-1"></i>Đặt hàng
+                    </button>
+                    <a th:href="@{/cart}" class="btn btn-secondary w-100 mt-2" style="border-radius: 10px;">
+                        <i class="bi bi-arrow-left me-1"></i>Quay lại giỏ hàng
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
